@@ -8,6 +8,7 @@
 
   <rule ref="category/java/bestpractices.xml">
     <exclude name="AccessorMethodGeneration"/>
+    <exclude name="ControlFlowInTest"/>
     <exclude name="GuardLogStatement"/>
     <exclude name="JUnitJupiterTestShouldBePackagePrivate"/>
     <exclude name="LiteralsFirstInComparisons"/>
