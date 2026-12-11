@@ -216,6 +216,20 @@
         <filtering>true</filtering>
         <directory>etc</directory>
       </resource>
+      <!--
+        The SpotBugs filter is also provided in a folder: the spotbugs-maven-plugin copies the filter to
+        target/spotbugs-exclusion-filter.xml and also searches the folder of the POM for the filter. If the flatten plugin
+        moved the POM to the target folder, the plugin would find its own copy and truncate it while copying it onto itself.
+        Referencing the filter in this folder avoids that the copy is found.
+      -->
+      <resource>
+        <targetPath>codingstyle</targetPath>
+        <filtering>true</filtering>
+        <directory>etc</directory>
+        <includes>
+          <include>spotbugs-exclusion-filter.xml</include>
+        </includes>
+      </resource>
       <resource>
         <filtering>false</filtering>
         <directory>src/main/resources</directory>
