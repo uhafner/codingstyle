@@ -8,6 +8,16 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+      - name: Ignore links to GitLab if the server is not reachable
+        env:
+          GITLAB_HOST: gitlab.lrz.de # sometimes available in the VPN only
+        run: |
+          if curl --silent --show-error --output /dev/null --connect-timeout 10 --max-time 20 "https://$GITLAB_HOST"; then
+            echo "$GITLAB_HOST is reachable, checking all links"
+          else
+            echo "::notice::$GITLAB_HOST is not reachable, ignoring all links to this server"
+            sed -i "/^ignorePatterns:/a\\  - pattern: '^https://$GITLAB_HOST/.*$'" .github/linkspector.yml
+          fi
       - uses: umbrelladocs/action-linkspector@v1.5.5
         with:
           github_token: ${{ secrets.github_token }}
