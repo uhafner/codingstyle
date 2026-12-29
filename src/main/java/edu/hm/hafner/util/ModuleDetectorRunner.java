@@ -21,7 +21,8 @@ import java.util.Set;
 import org.apache.commons.lang3.StringUtils;
 
 /**
- * Detects module names by parsing the name of a source file, the Maven pom.xml file or the ANT build.xml file.
+ * Detects module names by parsing the name of a source file, the Maven pom.xml file, the ANT build.xml file, or the Go
+ * go.mod file.
  *
  * @author Ullrich Hafner
  * @author Christoph Laeubrich (support for OSGi-Bundles)
@@ -60,6 +61,7 @@ public class ModuleDetectorRunner {
 
         moduleDetectors = Arrays.asList(
                 new AntModuleDetector(this.fileSystemFacade),
+                new GoModuleDetector(this.fileSystemFacade),
                 new GradleModuleDetector(this.fileSystemFacade),
                 new MavenModuleDetector(this.fileSystemFacade),
                 new OsgiModuleDetector(this.fileSystemFacade));

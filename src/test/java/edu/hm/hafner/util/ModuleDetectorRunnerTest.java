@@ -76,6 +76,22 @@ class ModuleDetectorRunnerTest extends ResourceTest {
         verifyOrder(prefix, ant, maven, osgi, osgi, maven, osgi);
     }
 
+    @Test
+    void shouldEnsureThatMavenHasPrecedenceOverGo() {
+        var prefix = "/prefix/";
+        var go = prefix + GoModuleDetector.GO_MOD;
+        var maven = prefix + MavenModuleDetector.MAVEN_POM;
+        var factory = createFileSystemStub(stub -> {
+            when(stub.find(any(), anyString())).thenReturn(List.of(maven, go));
+            when(stub.open(go)).thenAnswer(fileName -> IOUtils.toInputStream("module go", StandardCharsets.UTF_8));
+            when(stub.open(maven)).thenAnswer(filename -> read(MavenModuleDetector.MAVEN_POM));
+        });
+
+        var detector = new ModuleDetectorRunner(ROOT, factory);
+
+        assertThat(detector.guessModuleName(prefix + "main.go")).isEqualTo(EXPECTED_MAVEN_MODULE);
+    }
+
     @SuppressWarnings("PMD.UseVarargs")
     private void verifyOrder(final String prefix, final String ant, final String maven, final String[] foundFiles) {
         var factory = createFileSystemStub(stub -> {
@@ -119,6 +135,8 @@ class ModuleDetectorRunnerTest extends ResourceTest {
         copy(AntModuleDetector.ANT_PROJECT, workspace.resolve("ant").resolve(AntModuleDetector.ANT_PROJECT));
         copy(MANIFEST, workspace.resolve("osgi").resolve(OsgiModuleDetector.OSGI_BUNDLE));
         copy("settings-2.gradle", workspace.resolve("gradle").resolve(GradleModuleDetector.SETTINGS_GRADLE));
+        Files.createDirectories(workspace.resolve("go"));
+        Files.writeString(workspace.resolve("go").resolve(GoModuleDetector.GO_MOD), "module example.com/hello");
         copy("no-name-pom.xml", workspace.resolve(".git").resolve(MavenModuleDetector.MAVEN_POM));
 
         var detector = new ModuleDetectorRunner(workspace);
@@ -128,6 +146,7 @@ class ModuleDetectorRunnerTest extends ResourceTest {
         assertThat(detector.guessModuleName(prefix + "ant/src/Foo.java")).isEqualTo(EXPECTED_ANT_MODULE);
         assertThat(detector.guessModuleName(prefix + "osgi/src/Foo.java")).isEqualTo(EXPECTED_OSGI_MODULE);
         assertThat(detector.guessModuleName(prefix + "gradle/src/Foo.java")).isEqualTo("root-project-2");
+        assertThat(detector.guessModuleName(prefix + "go/cpu/main.go")).isEqualTo("example.com/hello");
         assertThat(detector.guessModuleName(prefix + ".git/Foo.java")).isEqualTo(EXPECTED_MAVEN_MODULE);
     }
 
