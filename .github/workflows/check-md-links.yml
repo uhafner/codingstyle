@@ -18,7 +18,7 @@ jobs:
             echo "::notice::$GITLAB_HOST is not reachable, ignoring all links to this server"
             sed -i "/^ignorePatterns:/a\\  - pattern: '^https://$GITLAB_HOST/.*$'" .github/linkspector.yml
           fi
-      - uses: umbrelladocs/action-linkspector@v1.5.5
+      - uses: umbrelladocs/action-linkspector@v1.6.1
         with:
           github_token: ${{ secrets.github_token }}
           reporter: github-pr-check
