@@ -8,7 +8,7 @@ import org.apache.commons.lang3.StringUtils;
 
 /**
  * {@link TreeString} is an alternative string representation that saves the memory when you have a large number of
- * strings that share common prefixes (such as various file names.)
+ * strings that share common prefixes (such as various file names).
  *
  * <p>{@link TreeString} can be built with {@link TreeStringBuilder}.
  *
