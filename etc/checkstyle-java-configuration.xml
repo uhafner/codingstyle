@@ -4,8 +4,8 @@
     Description: Ullrich Hafner's Checkstyle Rules.
 -->
 <!-- ${project.groupId}:${project.artifactId}:${project.version} -->
-<!DOCTYPE module PUBLIC "-//Puppy Crawl//DTD Check Configuration 1.2//EN"
-        "http://www.puppycrawl.com/dtds/configuration_1_2.dtd">
+<!DOCTYPE module PUBLIC "-//Checkstyle//DTD Checkstyle Configuration 1.3//EN"
+        "https://checkstyle.org/dtds/configuration_1_3.dtd">
 <module name="Checker">
   <property name="severity" value="warning"/>
   <module name="RegexpMultiline">
@@ -137,6 +137,14 @@
     <module name="ArrayTypeStyle"/>
     <module name="UpperEll"/>
     <module name="IllegalCatch"/>
+    <module name="MatchXpath">
+      <property name="id" value="CaseConversionWithoutLocale"/>
+      <property name="query"
+                value="//METHOD_CALL[./DOT[./IDENT[1][@text='StringUtils'] and ./IDENT[2][@text='upperCase' or @text='lowerCase']] and count(./ELIST/EXPR)=1]
+                       | //METHOD_REF[./IDENT[1][@text='StringUtils'] and ./IDENT[2][@text='upperCase' or @text='lowerCase']]"/>
+      <message key="matchxpath.match"
+               value="Case conversions with StringUtils must specify a locale, e.g. Locale.ENGLISH"/>
+    </module>
     <module name="IllegalImport">
       <property name="illegalPkgs" value="net.jcip.annotations"/>
       <property name="illegalClasses" value="edu.umd.cs.findbugs.annotations.Nullable, javax.annotation.Nullable, javax.annotation.CheckForNull, javax.annotation.Nonnull"/>
